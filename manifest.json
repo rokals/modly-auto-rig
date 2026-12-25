@@ -1,0 +1,85 @@
+{
+  "id": "auto-rig",
+  "name": "Auto Rig",
+  "type": "process",
+  "entry": "processor.py",
+  "version": "0.1.0",
+  "author": "rokals",
+  "description": "Gives a character or a creature a skeleton and skin weights with SkinTokens, and keeps its textures. Runs on the graphics card through Vulkan, or on the CPU and RAM when the card is too small.",
+  "tags": ["mesh-to-mesh", "rig", "skeleton"],
+  "nodes": [
+    {
+      "id": "rig",
+      "name": "Auto Rig",
+      "input": "mesh",
+      "output": "mesh",
+      "params_schema": [
+        {
+          "id": "names",
+          "label": "Bone Names",
+          "type": "select",
+          "default": "unreal",
+          "options": [
+            { "value": "unreal", "label": "Unreal Engine" },
+            { "value": "mixamo", "label": "Mixamo (Unity, Godot)" },
+            { "value": "raw", "label": "As generated" }
+          ],
+          "tooltip": "Only for two-legged characters. Other creatures keep the generated names."
+        },
+        {
+          "id": "turn",
+          "label": "Turn",
+          "type": "select",
+          "default": "180",
+          "options": [
+            { "value": "180", "label": "Half turn (TRELLIS.2)" },
+            { "value": "0", "label": "None" },
+            { "value": "90", "label": "Quarter turn left" },
+            { "value": "270", "label": "Quarter turn right" }
+          ],
+          "tooltip": "The AI has to see the character from the front, or left and right are swapped. The result keeps its direction."
+        },
+        {
+          "id": "seed",
+          "label": "Try",
+          "type": "int",
+          "default": 0,
+          "min": 0,
+          "max": 9999,
+          "tooltip": "Another number gives another skeleton. Change it if the poses look wrong."
+        },
+        {
+          "id": "device",
+          "label": "Run On",
+          "type": "select",
+          "default": "auto",
+          "options": [
+            { "value": "auto", "label": "Automatic" },
+            { "value": "vulkan", "label": "Graphics card" },
+            { "value": "cpu", "label": "CPU and RAM (slower)" }
+          ]
+        },
+        {
+          "id": "beams",
+          "label": "Search Width",
+          "type": "int",
+          "default": 10,
+          "min": 1,
+          "max": 16,
+          "tooltip": "Skeletons explored at the same time, about 0.6 GB each. Lowered by itself on a small graphics card."
+        },
+        {
+          "id": "clean",
+          "label": "Clean Skin Weights",
+          "type": "select",
+          "default": "no",
+          "options": [
+            { "value": "no", "label": "No" },
+            { "value": "yes", "label": "Yes" }
+          ],
+          "tooltip": "Try it if a part follows a bone it only touches, such as hair on a shoulder."
+        }
+      ]
+    }
+  ]
+}

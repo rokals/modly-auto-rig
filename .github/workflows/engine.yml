@@ -1,0 +1,85 @@
+# Builds the rigging engine for Windows and publishes it as a release, which setup.py downloads.
+# To ship a new one, change ENGINE_TAG here and in setup.py.
+name: Engine
+
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/engine.yml", "patches/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ENGINE_TAG: engine-1
+  ENGINE_REPO: rokals/skin-tokens-light.cpp
+  ENGINE_REF: 43aac7b0fe45f5cd802365e6964c13bfc5e5fb52
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      # The GGML patches need their line endings untouched.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          path: extension
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.ENGINE_REPO }}
+          ref: ${{ env.ENGINE_REF }}
+          submodules: true
+          path: engine
+      - run: git -C engine apply ../extension/patches/seed.patch
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            git
+            zip
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-nlohmann-json
+            mingw-w64-ucrt-x86_64-vulkan-headers
+            mingw-w64-ucrt-x86_64-vulkan-loader
+            mingw-w64-ucrt-x86_64-shaderc
+            mingw-w64-ucrt-x86_64-spirv-headers
+      - name: Build
+        shell: msys2 {0}
+        working-directory: engine
+        run: |
+          git config --global core.autocrlf false
+          git config --global --add safe.directory '*'
+          # Without --export-all-symbols the DLL does not expose the C++ API on Windows.
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+            -DSKINTOKENS_BUILD_TESTS=OFF \
+            -DCMAKE_SHARED_LINKER_FLAGS="-Wl,--export-all-symbols"
+          cmake --build build
+          cmake --install build --prefix dist
+          for f in dist/bin/*.exe dist/bin/*.dll; do
+            ldd "$f" | awk '$3 ~ /^\/ucrt64\// {print $3}'
+          done | sort -u | while read -r dll; do cp -n "$dll" dist/bin/ || true; done
+          cp LICENSE NOTICE dist/bin/
+          cd dist/bin && zip -r ../../skintokens-windows-x64.zip .
+      # Outside of MSYS2: a missing DLL shows up here rather than on someone's computer.
+      - name: Check
+        shell: pwsh
+        run: |
+          Expand-Archive engine/skintokens-windows-x64.zip check
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          $text = & check\skintokens-cli.exe 2>&1 | Out-String
+          Write-Output $text
+          if ($text -notmatch 'skintokens-cli rig') { exit 1 }
+          exit 0
+      - name: Release
+        shell: bash
+        run: |
+          gh release view "$ENGINE_TAG" -R "$GITHUB_REPOSITORY" > /dev/null 2>&1 || \
+            gh release create "$ENGINE_TAG" -R "$GITHUB_REPOSITORY" --title "Engine ($ENGINE_TAG)" \
+              --notes "skintokens-cli for Windows (CPU and Vulkan), built from $ENGINE_REPO at $ENGINE_REF. Apache-2.0."
+          gh release upload "$ENGINE_TAG" -R "$GITHUB_REPOSITORY" --clobber engine/skintokens-windows-x64.zip

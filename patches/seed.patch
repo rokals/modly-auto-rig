@@ -1,0 +1,12 @@
+diff --git a/src/cli.cpp b/src/cli.cpp
+index 795c859..4f8d2f9 100644
+--- a/src/cli.cpp
++++ b/src/cli.cpp
+@@ -215,6 +215,7 @@ int main(int argc, char ** argv) {
+         else if (std::string_view{argv[i]} == "--beams") generation.beams = static_cast<std::uint32_t>(std::stoul(argv[++i]));
+         else if (std::string_view{argv[i]} == "--temperature") generation.temperature = std::stof(argv[++i]);
+         else if (std::string_view{argv[i]} == "--max-tokens") generation.max_tokens = std::stoul(argv[++i]);
++        else if (std::string_view{argv[i]} == "--seed") generation.seed = std::stoull(argv[++i]);
+     }
+     if (argc > 3 && std::string_view{argv[argc - 1]} == "--geometric") generation.geometric_only = true;
+     if (argc > 3 && std::string_view{argv[argc - 1]} == "--no-fit") fit = skintokens::skeleton_fit::none;
