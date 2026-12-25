@@ -84,7 +84,12 @@ def install_engine(folder: Path):
         return
     step("downloading the engine")
     archive = folder / "engine.zip"
-    fetch(ENGINE_URL, archive)
+    try:
+        fetch(ENGINE_URL, archive)
+    except SystemExit as error:
+        if "404" in str(error):
+            raise SystemExit("The rigging engine is not published yet: GitHub is still building it. Try again in half an hour.")
+        raise
     with zipfile.ZipFile(archive) as content:
         content.extractall(folder)
     archive.unlink()
