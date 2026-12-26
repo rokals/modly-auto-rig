@@ -93,8 +93,8 @@ def name_fingers(children: list, positions: np.ndarray, hand: int, side: str) ->
     gaps = np.linalg.norm(bases[:, None] - bases[None], axis=2)
     thumb = int(gaps.sum(axis=1).argmax())
     order = sorted(range(len(fingers)), key=lambda number: gaps[thumb, number])
-    # Four fingers: thumb, index, middle and pinky.
-    labels = FINGERS if len(fingers) == 5 else (*FINGERS[:len(fingers) - 1], "pinky")
+    # Four fingers: thumb, index, middle and pinky. Two: a mitten, which closes with the middle finger.
+    labels = ("thumb", "middle") if len(fingers) == 2 else FINGERS if len(fingers) == 5 else (*FINGERS[:len(fingers) - 1], "pinky")
     return {joint: f"{labels[rank]}_{number:02d}_{side}" for rank, finger in enumerate(order)
             for number, joint in enumerate(fingers[finger][:3], 1)}
 

@@ -127,6 +127,13 @@ def test_names():
     assert skeleton.rename(snake, "unreal") == (snake, {})
 
 
+def test_mitten():
+    children = [[1, 2], [], []]
+    positions = np.array([[0, 0, 0], [0.1, 0, 0.3], [0.5, 0, 0]], float)
+    named = skeleton.name_fingers(children, positions, 0, "l")
+    assert sorted(named.values()) == ["middle_01_l", "thumb_01_l"]
+
+
 def test_pose_turns_around_the_joint():
     skin = {"parents": [-1, 0], "positions": np.array([[0, 0, 0], [1.0, 0, 0]]), "joints": np.array([[1, 0, 0, 0]]),
             "weights": np.array([[1.0, 0, 0, 0]])}

@@ -3,7 +3,7 @@
   "name": "Auto Rig",
   "type": "process",
   "entry": "processor.py",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "author": "rokals",
   "description": "Gives a character or a creature a skeleton and skin weights with SkinTokens, and keeps its textures. Runs on the graphics card through Vulkan, or on the CPU and RAM when the card is too small.",
   "tags": ["mesh-to-mesh", "rig", "skeleton"],
